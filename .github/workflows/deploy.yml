@@ -32,8 +32,10 @@ jobs:
       - name: Compilar projecto (Vite)
         run: npm run build
 
-      - name: Criar ficheiro .nojekyll
-        run: touch dist/.nojekyll
+      - name: Preparar ficheiros GitHub Pages
+        run: |
+          touch dist/.nojekyll
+          cp dist/index.html dist/404.html
 
       - name: Upload do artefacto Pages
         uses: actions/upload-pages-artifact@v3
