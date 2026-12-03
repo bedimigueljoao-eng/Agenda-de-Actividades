@@ -609,11 +609,17 @@ export default function App() {
 
   const handleDeleteTask = (id: string) => {
     setState((prev) => {
+      const target = prev.tasks.find((t) => t.id === id);
       const isRunning = prev.activeTimer?.targetType === 'task' && prev.activeTimer.targetId === id;
-      const base = isRunning ? commitActiveTimer(prev) : prev;
+      const shouldDiscardTime = !target?.completed;
+      const base = isRunning && !shouldDiscardTime ? commitActiveTimer(prev) : prev;
       return {
         ...base,
+        activeTimer: isRunning && shouldDiscardTime ? null : base.activeTimer,
         tasks: base.tasks.filter((t) => t.id !== id),
+        timeLogs: shouldDiscardTime
+          ? base.timeLogs.filter((log) => log.targetId !== id)
+          : base.timeLogs,
       };
     });
   };
@@ -684,12 +690,18 @@ export default function App() {
 
   const handleDeleteMeeting = (id: string) => {
     setState((prev) => {
+      const target = prev.meetings.find((m) => m.id === id);
       const isRunning =
         prev.activeTimer?.targetType === 'meeting' && prev.activeTimer.targetId === id;
-      const base = isRunning ? commitActiveTimer(prev) : prev;
+      const shouldDiscardTime = !target?.completed;
+      const base = isRunning && !shouldDiscardTime ? commitActiveTimer(prev) : prev;
       return {
         ...base,
+        activeTimer: isRunning && shouldDiscardTime ? null : base.activeTimer,
         meetings: base.meetings.filter((m) => m.id !== id),
+        timeLogs: shouldDiscardTime
+          ? base.timeLogs.filter((log) => log.targetId !== id)
+          : base.timeLogs,
       };
     });
   };
