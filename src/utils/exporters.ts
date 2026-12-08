@@ -2,7 +2,7 @@ import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { Meeting, Project, Task, TaskCategory, TimeLog } from '../types';
-import { formatClock, formatDatePT, formatDurationHuman } from './dateUtils';
+import { formatClock, formatDatePT, formatDurationHuman, getCompletedLocalDate } from './dateUtils';
 
 const CATEGORY_LABEL: Record<TaskCategory, string> = {
   trabalho: 'Trabalho',
@@ -26,12 +26,14 @@ export function buildWeeklySummary(
   const end = weekDays[weekDays.length - 1];
 
   const weekLogs = timeLogs.filter((l) => l.date >= start && l.date <= end);
-  const weekTasks = tasks.filter(
-    (t) =>
+  const weekTasks = tasks.filter((t) => {
+    const completedLocal = t.completed ? getCompletedLocalDate(t.completedAt, t.scheduledDate) : undefined;
+    return (
       (Boolean(t.scheduledDate) && t.scheduledDate! >= start && t.scheduledDate! <= end) ||
-      (t.completedAt && t.completedAt.slice(0, 10) >= start && t.completedAt.slice(0, 10) <= end) ||
-      weekLogs.some((l) => l.targetId === t.id),
-  );
+      (Boolean(completedLocal) && completedLocal! >= start && completedLocal! <= end) ||
+      weekLogs.some((l) => l.targetId === t.id)
+    );
+  });
   const weekMeetings = meetings.filter((m) => m.date >= start && m.date <= end);
 
   const totalSeconds = weekLogs.reduce((acc, l) => acc + l.durationSeconds, 0);

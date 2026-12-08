@@ -7,6 +7,15 @@ export function toLocalDateISO(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+export function getCompletedLocalDate(completedAt?: string, fallbackDate?: string): string | undefined {
+  if (!completedAt) return fallbackDate;
+  const parsed = new Date(completedAt);
+  if (Number.isNaN(parsed.getTime())) {
+    return completedAt.slice(0, 10);
+  }
+  return toLocalDateISO(parsed);
+}
+
 export function parseLocalDateISO(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y, (m || 1) - 1, d || 1, 0, 0, 0, 0);

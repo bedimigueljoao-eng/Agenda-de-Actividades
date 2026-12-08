@@ -5,6 +5,7 @@ import {
   formatClock,
   formatDatePT,
   formatFullDatePT,
+  getCompletedLocalDate,
   getTodayISO,
   getTomorrowISO,
   getWeekdayKey,
@@ -74,11 +75,19 @@ export const TodayView: React.FC<TodayViewProps> = ({
   const [tabFilter, setTabFilter] = useState<'todas' | 'trabalho' | 'pessoal_empresa' | 'amanha'>('todas');
   const [draggedId, setDraggedId] = useState<string | null>(null);
 
-  const todayTasks = tasks.filter((t) => Boolean(t.scheduledDate) && t.scheduledDate! <= today);
-  const tomorrowTasks = tasks.filter((t) => t.scheduledDate === tomorrow);
+  const isCompletedToday = (t: Task) =>
+    t.completed && getCompletedLocalDate(t.completedAt, t.scheduledDate) === today;
+
+  const todayTasks = tasks.filter((t) => {
+    if (!t.scheduledDate || t.scheduledDate > today) return false;
+    return !t.completed || isCompletedToday(t);
+  });
+  const tomorrowTasks = tasks.filter(
+    (t) => t.scheduledDate === tomorrow && (!t.completed || isCompletedToday(t)),
+  );
 
   const pendingTodayCount = todayTasks.filter((t) => !t.completed).length;
-  const completedTodayCount = todayTasks.filter((t) => t.completed).length;
+  const completedTodayCount = tasks.filter((t) => isCompletedToday(t)).length;
 
   const todayMeetings = meetings
     .filter((m) => m.date === today)

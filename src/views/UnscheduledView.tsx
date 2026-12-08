@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { ActiveTimer, Project, Task, TaskPriority } from '../types';
-import { getTodayISO, getTomorrowISO } from '../utils/dateUtils';
+import { getCompletedLocalDate, getTodayISO, getTomorrowISO } from '../utils/dateUtils';
 import { TaskRow } from '../components/TaskRow';
 
 interface UnscheduledViewProps {
@@ -47,7 +47,11 @@ export const UnscheduledView: React.FC<UnscheduledViewProps> = ({
   const tomorrowISO = getTomorrowISO();
 
   const unscheduledTasks = tasks
-    .filter((t) => !t.scheduledDate)
+    .filter(
+      (t) =>
+        !t.scheduledDate &&
+        (!t.completed || getCompletedLocalDate(t.completedAt) === todayISO),
+    )
     .sort((a, b) => {
       if (a.completed !== b.completed) return a.completed ? 1 : -1;
       return (a.sortOrder ?? 999999) - (b.sortOrder ?? 999999);
